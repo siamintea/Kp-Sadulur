@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laporan Keuangan Warga</title>
+<style>
+:root{--navy:#17324d;--blue:#24618b;--green:#16845b;--bg:#eef3f7;--ink:#203040}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--ink);padding:18px}
+.wrap{max-width:980px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+h1{font-size:23px;margin:0;color:var(--navy)}.sub{color:#607386;margin-top:5px;font-size:13px}
+button{border:0;border-radius:9px;padding:11px 15px;font-weight:700;cursor:pointer}.primary{background:var(--blue);color:white}.secondary{background:#dce7ef;color:var(--navy)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.panel{background:white;border-radius:13px;padding:16px;box-shadow:0 3px 12px #17324d12}
+.panel h2{font-size:16px;color:var(--navy);margin:0 0 12px}.row{display:grid;grid-template-columns:minmax(0,1fr) 30px;gap:6px;align-items:center;margin:7px 0}
+input[type=text],input[type=number]{width:100%;padding:9px;border:1px solid #d5dee6;border-radius:7px;font-size:14px;min-width:0}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--green)}
+.row .del{padding:6px;background:#fff0f0;color:#a33}
+.add{font-size:12px;padding:8px 10px;margin-top:7px}
+.field{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0;font-size:14px}
+.field input{max-width:180px}.summary{grid-column:1/-1;background:var(--navy);color:white}
+.summary h2{color:white}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:#ffffff14;border:1px solid #ffffff26;padding:13px;border-radius:10px}.stat small{display:block;color:#c9d9e6;font-size:12px;margin-bottom:7px}.stat strong{font-size:19px}
+.total-line{display:flex;justify-content:space-between;border-top:1px solid #ffffff30;padding-top:10px;margin-top:12px;font-weight:700}
+.note{font-size:12px;color:#6c7e8e;margin-top:12px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.summary{grid-column:auto}.stats{grid-template-columns:1fr}.row{grid-template-columns:minmax(0,1fr) 30px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top"><div><h1>Laporan Keuangan Warga</h1><div class="sub">Pembayaran perbaikan kabel PLN & biaya keamanan</div></div><div><button class="secondary" onclick="resetData()">Pulihkan Data Awal</button> <button class="primary" onclick="exportJPG()">Generate JPG</button></div></div>
+ <div class="grid">
+  <section class="panel">
+   <h2>Pembayaran Biaya Perbaikan Kabel PLN</h2>
+   <div class="field"><label>Iuran per orang (Rp)</label><input id="cableRate" type="number" value="200000" min="0" oninput="render()"></div>
+   <div id="cableRows"></div><button class="secondary add" onclick="addRow('cable')">+ Tambah nama</button>
+   <div class="total-line" style="color:#17324d"><span>Total pembayaran</span><strong id="cableTotal">Rp 0</strong></div>
+  </section>
+  <section class="panel">
+   <h2>Pembayaran Biaya Keamanan</h2>
+   <div class="field"><label>Iuran per orang (Rp)</label><input id="securityRate" type="number" value="20000" min="0" oninput="render()"></div>
+   <div id="securityRows"></div><button class="secondary add" onclick="addRow('security')">+ Tambah nama</button>
+   <div class="total-line" style="color:#17324d"><span>Total pembayaran</span><strong id="securityTotal">Rp 0</strong></div>
+  </section>
+  <section class="panel">
+   <h2>Pemasukan & Pengeluaran Lain</h2>
+   <div class="field"><label>Sumbangan (Rp)</label><input id="donation" type="number" value="1000000" min="0" oninput="render()"></div>
+   <div class="field"><label>Nama penyumbang</label><input id="donor" type="text" value="Haji Irwan"></div>
+   <div class="field"><label>Biaya pembelian, pengantaran & penanaman tiang (Rp)</label><input id="expense" type="number" value="800000" min="0" oninput="render()"></div>
+  </section>
+  <section class="panel summary">
+   <h2>Ringkasan Saldo</h2>
+   <div class="stats">
+    <div class="stat"><small>Total iuran kabel PLN</small><strong id="sCable">Rp 0</strong></div>
+    <div class="stat"><small>Total iuran keamanan</small><strong id="sSecurity">Rp 0</strong></div>
+    <div class="stat"><small>Sumbangan</small><strong id="sDonation">Rp 0</strong></div>
+   </div>
+   <div class="total-line"><span>Total saldo masuk rekening</span><strong id="sIncome">Rp 0</strong></div>
+   <div class="total-line"><span>Pengeluaran tiang 7 meter (1 batang)</span><strong id="sExpense">Rp 0</strong></div>
+   <div class="total-line" style="font-size:20px"><span>Sisa saldo</span><strong id="sBalance">Rp 0</strong></div>
+  </section>
+ </div>
+ <p class="note">Seluruh nama yang tercantum dihitung sebagai pembayaran masuk. Jumlah dihitung otomatis dari iuran per orang × jumlah nama. Ubah nominal atau daftar nama sebelum mengunduh JPG.</p>
+</div>
+<script>
+const initial={
+ cable:["Pak Ali","Bapak Pak Ali","Pak Khairil (DS Laundry)","Pak Karmani / Kubil","Ibu Siska (Mamah Syafa)","Pak Ustad Acong","Pak Hadri","Pak Wendy","Amin","Pak Opik","Pak Aep","Pak Entis","Pak Mu'min","Pak Ari","Pak Cecep","Pak Tegar"],
+ security:["Pak Ali","Ibu Siska (Mamah Syafa)","Bapak Pak Ali","Pak Khairil (DS Laundry)","Pak Hadri","Amin","Pak Aep","Pak Entis","Pak Mu'min","Pak Cecep","Pak Tegar"]
+};
+let data={cable:[],security:[]};
+function rupiah(n){return new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(n||0)}
+function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function makeInitial(){data.cable=initial.cable.map(name=>({name}));data.security=initial.security.map(name=>({name}));}
+function drawRows(type){
+ const el=document.getElementById(type+'Rows');
+ el.innerHTML=data[type].map((r,i)=>`<div class="row"><input type="text" value="${safe(r.name)}" aria-label="Nama" onchange="data['${type}'][${i}].name=this.value"><button class="del" title="Hapus nama" onclick="data['${type}'].splice(${i},1);render()">×</button></div>`).join('');
+}
+function addRow(type){data[type].push({name:'Nama baru'});render()}
+function val(id){return Math.max(0,Number(document.getElementById(id).value)||0)}
+function render(){
+ drawRows('cable');drawRows('security');
+ const c=data.cable.length*val('cableRate');
+ const s=data.security.length*val('securityRate');
+ const d=val('donation'),e=val('expense'),income=c+s+d,balance=income-e;
+ document.getElementById('cableTotal').textContent=rupiah(c);
+ document.getElementById('securityTotal').textContent=rupiah(s);
+ [['sCable',c],['sSecurity',s],['sDonation',d],['sIncome',income],['sExpense',e],['sBalance',balance]].forEach(([id,n])=>document.getElementById(id).textContent=rupiah(n));
+}
+function resetData(){makeInitial();document.getElementById('cableRate').value=200000;document.getElementById('securityRate').value=20000;document.getElementById('donation').value=1000000;document.getElementById('donor').value='Haji Irwan';document.getElementById('expense').value=800000;render()}
+function exportJPG(){
+ const cRate=val('cableRate'),sRate=val('securityRate'),don=val('donation'),exp=val('expense');
+ const cTotal=data.cable.length*cRate,sTotal=data.security.length*sRate,income=cTotal+sTotal+don,balance=income-exp;
+ const W=760,pad=42,contentW=W-pad*2,lineH=29;
+ const donor='Sumbangan dari '+document.getElementById('donor').value;
+ const expenseLabel='Pembelian, pengantaran & penanaman tiang 7 meter (1 batang)';
+ const cv=document.createElement('canvas'),g=cv.getContext('2d');
+ const font='19px Arial',bold='bold 20px Arial';
+ g.font=font;
+ function wrap(text,maxWidth){
+   const words=String(text).split(/\s+/);let lines=[],line='';
+   for(const word of words){
+     const test=line?line+' '+word:word;
+     if(g.measureText(test).width>maxWidth && line){lines.push(line);line=word;}else line=test;
+   }
+   if(line)lines.push(line);return lines;
+ }
+ function itemLines(label,value){
+   g.font=font;
+   const valueW=g.measureText(value).width+8;
+   return wrap(label,contentW-valueW-10).length;
+ }
+ const nameLines=type=>data[type].reduce((n,r)=>n+wrap(r.name,contentW-38).length,0);
+ const summaryLines=[itemLines(donor,rupiah(don)),itemLines('Total saldo masuk rekening',rupiah(income)),itemLines(expenseLabel,rupiah(exp))].reduce((a,b)=>a+b,0);
+ // Sediakan ruang ekstra untuk judul, subtotal, garis pemisah, dan baris ringkasan
+ // agar bagian paling bawah (terutama SISA SALDO) tidak terpotong.
+ const H=900+(nameLines('cable')+nameLines('security')+summaryLines)*lineH
+   +(data.cable.length+data.security.length)*12;
+ cv.width=W;cv.height=H;
+ const c=cv.getContext('2d');
+ c.fillStyle='#fff';c.fillRect(0,0,W,H);
+ let y=44;
+ function center(text,size,weight='normal',color='#202020'){
+   c.font=`${weight} ${size}px Arial`;c.fillStyle=color;c.textAlign='center';c.fillText(text,W/2,y);c.textAlign='left';y+=size+9;
+ }
+ function rule(){
+   c.strokeStyle='#333';c.lineWidth=1.5;c.setLineDash([5,5]);c.beginPath();c.moveTo(pad,y);c.lineTo(W-pad,y);c.stroke();c.setLineDash([]);y+=20;
+ }
+ function wrapped(text,x,maxWidth,fontStyle=font,color='#222',indent=0){
+   c.font=fontStyle;c.fillStyle=color;
+   const lines=wrap(text,maxWidth);
+   lines.forEach((line,i)=>{c.fillText(line,x+(i?indent:0),y);y+=lineH});
+   return lines.length;
+ }
+ function sectionTitle(text){
+   c.font='bold 22px Arial';c.fillStyle='#111';c.fillText(text,pad,y);y+=34;
+ }
+ function drawPeople(type,title,rate,total){
+   sectionTitle(title);
+   c.font=font;c.fillStyle='#222';
+   data[type].forEach((r,i)=>{
+     const lines=wrap((i+1)+'. '+r.name,contentW-8);
+     lines.forEach((ln,j)=>{c.fillText(ln,pad+4,y);y+=lineH});
+   });
+   c.font=bold;c.fillStyle='#111';
+   c.fillText('Jumlah: '+data[type].length+' orang',pad+4,y);y+=lineH+2;
+   c.fillText('Iuran/orang: '+rupiah(rate),pad+4,y);y+=lineH;
+   c.textAlign='right';c.fillText('TOTAL '+rupiah(total),W-pad-4,y);c.textAlign='left';y+=lineH+12;
+   rule();
+ }
+ function summaryRow(label,value){
+   c.font=font;c.fillStyle='#222';
+   const valW=c.measureText(value).width+8;
+   const lines=wrap(label,contentW-valW-12);
+   lines.forEach((ln,i)=>{c.fillText(ln,pad+4,y);if(i===0){c.textAlign='right';c.fillText(value,W-pad-4,y);c.textAlign='left';}y+=lineH});
+ }
+ center('LAPORAN KEUANGAN WARGA',30,'bold');
+ center('PEMBAYARAN & PENGELUARAN',17,'normal','#555');
+ rule();
+ drawPeople('cable','1. PERBAIKAN KABEL PLN',cRate,cTotal);
+ drawPeople('security','2. BIAYA KEAMANAN',sRate,sTotal);
+ sectionTitle('3. RINGKASAN KEUANGAN');
+ summaryRow(donor,rupiah(don));
+ summaryRow('Total saldo masuk rekening',rupiah(income));
+ summaryRow(expenseLabel,rupiah(exp));
+ rule();
+ c.fillStyle='#f0f4f1';c.fillRect(pad,y,W-pad*2,78);
+ c.fillStyle='#145b3b';c.font='bold 25px Arial';c.fillText('SISA SALDO',pad+14,y+31);
+ c.textAlign='right';c.fillText(rupiah(balance),W-pad-14,y+31);c.textAlign='left';
+ c.font='14px Arial';c.fillStyle='#666';c.fillText('Terima kasih atas partisipasi warga.',W/2,y+58);
+ y+=105;
+ c.font='13px Arial';c.fillStyle='#777';c.textAlign='center';c.fillText('Laporan dibuat secara digital',W/2,y);c.textAlign='left';
+ // Potong area kosong berlebih; pertahankan seluruh konten sampai footer.
+ const finalHeight=Math.min(H,Math.max(y+28,cv.height));
+ const a=document.createElement('a');a.download='laporan-keuangan-warga-struk.jpg';a.href=cv.toDataURL('image/jpeg',.95);a.click();
+}
+makeInitial();render();
+</script>
+</body></html>
