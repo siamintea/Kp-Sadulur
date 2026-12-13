@@ -75,7 +75,199 @@
     <!-- Ganti URL di bawah dengan URL Web App Google Apps Script Anda -->
     <iframe
       id="gas-frame"
+      src="<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laporan Keuangan Warga</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
+    .container {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+
+    .loading {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background-color: #f8fafc;
+      font-size: 0.95rem;
+      transition: opacity 0.25s ease;
+    }
+
+    .loading.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .spinner {
+      width: 32px;
+      height: 32px;
+      border: 3px solid #cbd5e1;
+      border-top-color: #2563eb;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="loading" class="loading">
+      <div class="spinner"></div>
+      <span>Memuat Google Apps Script...</span>
+    </div>
+
+    <!-- Ganti URL di bawah dengan URL Web App Google Apps Script Anda -->
+    <iframe
+      id="gas-frame"
       src="https://script.google.com/macros/s/AKfycbwO0vfW_ToOzo5x_qcWibwC2PEwjCCx0l7B0_cu9cjEsAew0A4hNkpU_TJ-a39UInM5tw/exec"
+      allow="clipboard-write; camera; microphone"
+      loading="eager"
+    ></iframe>
+  </div>
+
+  <script>
+    const GAS_URL = "<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laporan Keuangan Warga</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
+    .container {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+
+    .loading {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background-color: #f8fafc;
+      font-size: 0.95rem;
+      transition: opacity 0.25s ease;
+    }
+
+    .loading.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .spinner {
+      width: 32px;
+      height: 32px;
+      border: 3px solid #cbd5e1;
+      border-top-color: #2563eb;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="loading" class="loading">
+      <div class="spinner"></div>
+      <span>Memuat Google Apps Script...</span>
+    </div>
+
+    <!-- Ganti URL di bawah dengan URL Web App Google Apps Script Anda -->
+    <iframe
+      id="gas-frame"
+      src="https://script.google.com/macros/s/AKfycbwet6a5rajC1zRvMFWRjU-cGag-OLjrLCheGgKZMJRAV1-Jgr1NE9OAKsqYW8lLkALeZQ/exec"
+      allow="clipboard-write; camera; microphone"
+      loading="eager"
+    ></iframe>
+  </div>
+
+  <script>
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbwet6a5rajC1zRvMFWRjU-cGag-OLjrLCheGgKZMJRAV1-Jgr1NE9OAKsqYW8lLkALeZQ/exec";
+    const iframe = document.getElementById("gas-frame");
+    const loadingEl = document.getElementById("loading");
+
+    // Pastikan URL sesuai konfigurasi
+    iframe.src = GAS_URL;
+
+    iframe.addEventListener("load", () => {
+      loadingEl.classList.add("hidden");
+    });
+  </script>
+</body>
+</html>";
+    const iframe = document.getElementById("gas-frame");
+    const loadingEl = document.getElementById("loading");
+
+    // Pastikan URL sesuai konfigurasi
+    iframe.src = GAS_URL;
+
+    iframe.addEventListener("load", () => {
+      loadingEl.classList.add("hidden");
+    });
+  </script>
+</body>
+</html>"
       allow="clipboard-write; camera; microphone"
       loading="eager"
     ></iframe>
